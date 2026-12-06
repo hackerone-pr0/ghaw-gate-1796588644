@@ -1,0 +1,20 @@
+name: consumer
+on:
+  workflow_run:
+    workflows: [producer]
+    types: [completed]
+permissions: {}
+jobs:
+  gated:
+    # gate copied verbatim from gh-aw output (pkg/workflow/role_checks.go buildWorkflowRunRepoSafetyCondition)
+    if: >
+      github.event_name != 'workflow_run' || github.event.workflow_run != null &&
+      github.event.workflow_run.repository != null && github.event.workflow_run.repository.id == github.repository_id &&
+      (!(github.event.workflow_run.repository.fork))
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          HEAD_FORK: ${{ github.event.workflow_run.head_repository.fork }}
+          REPO_FORK: ${{ github.event.workflow_run.repository.fork }}
+        run: echo "GATE PASSED head_repository=$HEAD_REPO head_repository.fork=$HEAD_FORK repository.fork=$REPO_FORK"
