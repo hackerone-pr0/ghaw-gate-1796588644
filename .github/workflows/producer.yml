@@ -1,0 +1,7 @@
+name: producer
+on: pull_request
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps: [{run: echo built}]
